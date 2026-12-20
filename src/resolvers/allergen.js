@@ -127,18 +127,29 @@ resolver.define("publishBrief", async ({ payload }) => {
   const space = spaces.find((s) => s.type === "global") || spaces[0];
 
   const dateIso = new Date().toISOString().slice(0, 10);
-  const title = briefTitle({ change: view.change }, dateIso);
-  const res = await api.asUser().requestConfluence(route`/wiki/api/v2/pages`, {
+  let title = briefTitle({ change: view.change }, dateIso);
+  const createPage = (pageTitle) => api.asUser().requestConfluence(route`/wiki/api/v2/pages`, {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/json" },
     body: JSON.stringify({
-      spaceId: space.id, status: "current", title,
+      spaceId: space.id, status: "current", title: pageTitle,
       body: { representation: "storage", value: briefHtml(
         { change: view.change, counts: view.counts, affectedDishes: view.affectedDishes, locations: view.locations },
         taskLinks, dateIso) },
     }),
   });
-  if (!res.ok) throw new Error(`Confluence page creation failed (${res.status}): ${await res.text()}`);
+  let res = await createPage(title);
+  if (!res.ok) {
+    const errText = await res.text();
+    // Re-publishing after a demo reset hits the same dated title; retry once
+    // with a time suffix instead of failing the rollout.
+    if (!/already exists/i.test(errText)) {
+      throw new Error(`Confluence page creation failed (${res.status}): ${errText}`);
+    }
+    title = `${title} ${new Date().toISOString().slice(11, 19).replace(/:/g, "")}`;
+    res = await createPage(title);
+    if (!res.ok) throw new Error(`Confluence page creation failed (${res.status}): ${await res.text()}`);
+  }
   const page = await res.json();
   const brief = { id: page.id, title, spaceKey: space.key, url: page._links?.webui || null };
   state.briefs[changeId] = brief;
