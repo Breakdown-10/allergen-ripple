@@ -1,0 +1,19 @@
+{
+  "name": "allergen-ripple",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "version": "1.0.0",
+  "description": "Trace a supplier ingredient change through dishes, locations and menus; create Jira fix tasks and publish a Confluence allergen brief.",
+  "license": "MIT",
+  "dependencies": {
+    "@forge/api": "^7.0.0",
+    "@forge/bridge": "^7.0.0",
+    "@forge/kvs": "^2.0.0",
+    "@forge/react": "^12.0.0",
+    "@forge/resolver": "^2.0.0",
+    "react": "^18.2.0"
+  }
+}
