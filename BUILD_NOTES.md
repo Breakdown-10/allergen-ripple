@@ -7,7 +7,9 @@
 - Developer Console: https://developer.atlassian.com/console/myapps/b4eb5db7-bda9-47a1-8396-1017c37a7b08
 - Demo site: https://one-atlas-t5k4o.atlassian.net
 - App page (Jira): https://one-atlas-t5k4o.atlassian.net/jira/apps/b4eb5db7-bda9-47a1-8396-1017c37a7b08/3f1ac11e-5f36-4e30-9d53-d195893ef5e1
-- Deployed: development environment, version 2.1.0 ("✔ Deployed", lint clean)
+- Deployed: development environment, version 2.2.0 ("✔ Deployed", lint clean).
+  v2.2.0 (2026-12-20 ~20:52 PKT) adds Rovo agent + rovo:mcp bonus surface
+  (below); v2.1.0 was the browser-verified core.
 - Installed: Jira ✔ and Confluence ✔ on the demo site, both "Up-to-date"
   (forge install list, 2026-12-20)
 - Installation/sharing link for judges: NOT yet generated. Enable sharing in
@@ -45,9 +47,21 @@
   (developer space Breakdown5), then merged with the pre-tested core engine.
 
 ## Scope decisions
-- Rovo agent / rovo:mcp: NOT built. Core deployed+installed first per plan;
-  UI load not yet browser-verified, so no bonus category should be claimed
-  unless added and verified before submit.
+- Rovo agent / rovo:mcp: BUILT + DEPLOYED v2.2.0 (2026-12-20). Modules:
+  rovo:agent (allergen-ripple-agent, "Allergen Ripple Assistant", prompt
+  forbids invented counts), rovo:mcp (allergen-ripple-mcp), action x2
+  (trace_ingredient_change, list_unacknowledged_locations; GET, read-only,
+  no task creation via agent/MCP), function x2 (src/rovo-actions.js ->
+  pure src/rovo-tools.js over computeRipple + same KVS state key).
+  app.rovo metadata added (tag allergen; required with rovo:mcp).
+  Syntax verified against official docs (rovo-agent / rovo-mcp / manifest
+  #rovo pages, fetched 2026-12-20). Lint fixes en route: function keys
+  <=23 chars, action descriptions <=255 chars. Final lint: No issues found.
+  Tests 10/10 (3 new tool tests). NO scope change; forge install list after
+  deploy: Jira + Confluence both v2 Up-to-date, no reinstall needed.
+  NOT yet live-verified in Rovo Chat / Rovo Studio (needs browser session
+  with Rovo on the demo site) — do that before claiming in the video;
+  Devpost bonus section updated with judge test instructions.
 - Cut as planned: Teamwork Graph, Marketplace, admin settings, graph polish.
 
 ## Remaining steps

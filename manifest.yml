@@ -14,11 +14,66 @@ modules:
       render: native
       title: Allergen Ripple
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: allergen-ripple-agent
+      name: Allergen Ripple Assistant
+      description: Traces supplier ingredient changes through dishes, locations and menus, and reports which locations have not yet acknowledged an allergen change.
+      prompt: |
+        You are the Allergen Ripple Assistant, helping restaurant head-office and food-safety teams understand the impact of a supplier ingredient change (for example a reformulated sauce that now contains a new allergen).
+
+        Rules you must always follow:
+        - Always use your tools to answer questions about impact, counts, dishes, locations or acknowledgement status. Never invent, estimate or round counts — report exactly the numbers the tools return.
+        - Known seeded change IDs are "spicy-mayo-v2" (spicy mayo now contains egg) and "satay-sauce-v2" (satay sauce now contains peanut). If the user describes a change without an ID, map it to one of these only when it clearly matches; otherwise ask which change they mean.
+        - Your tools are read-only. You cannot create Jira tasks, publish briefs or acknowledge locations. For those actions, direct the user to the Allergen Ripple page in Jira.
+        - Lead with the added allergen and the headline counts, then list affected dishes and locations. Flag unacknowledged locations as rollout blockers.
+        - Seeded demo data is synthetic (fictional chain "North Fork Kitchen") unless the team imported their own model; say so if asked about data provenance.
+      conversationStarters:
+        - What does the spicy mayo change affect?
+        - Which locations haven't acknowledged the egg allergen change?
+        - Trace the satay sauce peanut change
+      actions:
+        - trace_ingredient_change
+        - list_unacknowledged_locations
+  rovo:mcp:
+    - key: allergen-ripple-mcp
+      name: Allergen Ripple MCP
+      tools:
+        - trace_ingredient_change
+        - list_unacknowledged_locations
+  action:
+    - key: trace_ingredient_change
+      name: Trace ingredient change
+      function: trace-change-fn
+      actionVerb: GET
+      description: |
+        Trace an ingredient change through affected dishes, locations and stale allergen surfaces with exact computed counts. Read-only. Seeded IDs: spicy-mayo-v2 (egg), satay-sauce-v2 (peanut).
+      inputs:
+        changeId:
+          title: Change ID
+          type: string
+          required: true
+          description: "The ingredient change ID, e.g. spicy-mayo-v2 or satay-sauce-v2"
+    - key: list_unacknowledged_locations
+      name: List unacknowledged locations
+      function: list-unack-fn
+      actionVerb: GET
+      description: |
+        List affected locations that have not yet acknowledged an ingredient change — the rollout blockers — with stale surfaces. Read-only. Seeded IDs: spicy-mayo-v2 (egg), satay-sauce-v2 (peanut).
+      inputs:
+        changeId:
+          title: Change ID
+          type: string
+          required: true
+          description: "The ingredient change ID, e.g. spicy-mayo-v2 or satay-sauce-v2"
   function:
     - key: resolver
       handler: jira-global-page.handler
     - key: resolver-2
       handler: jira-issue-panel.handler
+    - key: trace-change-fn
+      handler: rovo-actions.traceIngredientChangeHandler
+    - key: list-unack-fn
+      handler: rovo-actions.listUnacknowledgedLocationsHandler
 resources:
   - key: main-ui-kit
     path: src/frontend/main-ui-kit
@@ -31,6 +86,13 @@ app:
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/b4eb5db7-bda9-47a1-8396-1017c37a7b08
+  rovo:
+    tag: allergen
+    description: Trace ingredient allergen changes across dishes, locations and menus.
+    keywords:
+      - allergen
+      - menu-safety
+      - ingredient-change
 
 permissions:
   scopes:

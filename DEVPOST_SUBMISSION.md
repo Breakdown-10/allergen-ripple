@@ -3,7 +3,16 @@
 - **Name:** Allergen Ripple
 - **Tagline:** One supplier swap. Every dish, location and menu it touches — traced in one click, fixed with Jira tasks.
 - **Category:** Apps for Specialized Industries
-- **Bonus categories:** [only claim if built and working at submit time]
+- **Bonus categories:** Best Agents (Rovo) + Best app with Atlassian MCP — one
+  Rovo agent ("Allergen Ripple Assistant") and a `rovo:mcp` server exposing the
+  same two read-only tools: `trace_ingredient_change(changeId)` and
+  `list_unacknowledged_locations(changeId)`. Both call the same deterministic
+  engine as the UI, so the agent reports exact counts and never invents them.
+  Try it: open Rovo Chat on the site, pick the Allergen Ripple Assistant, ask
+  "What does the spicy mayo change affect?" or "Which locations haven't
+  acknowledged the egg allergen change?" MCP tools are also available to
+  custom agents in Rovo Studio (external MCP clients need an admin to enable
+  exposure per site, per Atlassian's Preview flow).
 - **Installation link:** [fill at submit]
 - **Developer Console App ID:** b4eb5db7-bda9-47a1-8396-1017c37a7b08
 - **Demo video (public YouTube, <5 min):** [fill at submit]
