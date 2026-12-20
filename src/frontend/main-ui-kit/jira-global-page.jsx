@@ -3,7 +3,14 @@ import ForgeReconciler, {
   Badge, Box, Button, ButtonGroup, DynamicTable, Heading, Inline, Lozenge,
   SectionMessage, Select, Spinner, Stack, Text, TextArea, Textfield,
 } from "@forge/react";
-import { invoke } from "@forge/bridge";
+import { invoke as bridgeInvoke } from "@forge/bridge";
+
+// Never spin forever: every backend call times out into a visible error.
+const invoke = (key, payload) => Promise.race([
+  bridgeInvoke(key, payload),
+  new Promise((_, reject) => setTimeout(
+    () => reject(new Error(`Timed out waiting for "${key}". Check the app is installed in both Jira and Confluence, then reload.`)), 15000)),
+]);
 
 const App = () => {
   const [boot, setBoot] = useState(null);
@@ -41,13 +48,21 @@ const App = () => {
     })();
   }, []);
 
-  if (!boot) return <Stack space="space.100"><Heading as="h1">Allergen Ripple</Heading><Spinner /></Stack>;
+  if (!boot) return (
+    <Stack space="space.100">
+      {error
+        ? <SectionMessage appearance="error" title="Allergen Ripple could not load">
+            <Text>{error}</Text>
+            <Text>Reload the page to retry. If it persists, confirm the app is installed in both Jira and Confluence on this site.</Text>
+          </SectionMessage>
+        : <><Spinner /><Text>Loading allergen data…</Text></>}
+    </Stack>
+  );
   const c = view?.counts;
   const dishName = (id) => view.affectedDishes.find((d) => d.id === id)?.name || id;
 
   return (
     <Stack space="space.200">
-      <Heading as="h1">Allergen Ripple</Heading>
       <Text>
         One supplier swap. Every dish, location and menu it touches — traced in one click, fixed with Jira tasks.
         {boot.synthetic ? " Seeded demo: fictional chain “North Fork Kitchen” (synthetic data)." : " Showing your imported data."}

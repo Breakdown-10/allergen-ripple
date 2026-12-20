@@ -1,5 +1,12 @@
-import Resolver from "@forge/resolver";
-import api, { route } from "@forge/api";
+import ResolverImport from "@forge/resolver";
+import apiImport, { route } from "@forge/api";
+
+// @forge/resolver and @forge/api ship CommonJS; with "type": "module" the
+// Forge webpack bundle hands us the module namespace, so the default export
+// is nested one level down. Unwrap defensively (live bug 2026-12-20:
+// "out_namespaceObject is not a constructor" at new Resolver()).
+const Resolver = ResolverImport.default || ResolverImport;
+const api = apiImport.asUser ? apiImport : apiImport.default;
 import { kvs } from "@forge/kvs";
 import {
   SEED_MODEL, SURFACE_LABELS, computeRipple, parseCsvModel, planTasks,

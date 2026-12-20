@@ -1,19 +1,32 @@
 import React, { useEffect, useState } from "react";
-import ForgeReconciler, { Heading, Spinner, Stack, Text } from "@forge/react";
-import { invoke } from "@forge/bridge";
+import ForgeReconciler, { Heading, SectionMessage, Spinner, Stack, Text } from "@forge/react";
+import { invoke as bridgeInvoke } from "@forge/bridge";
+
+const invoke = (key, payload) => Promise.race([
+  bridgeInvoke(key, payload),
+  new Promise((_, reject) => setTimeout(
+    () => reject(new Error(`Timed out waiting for "${key}".`)), 15000)),
+]);
 
 const App = () => {
   const [boot, setBoot] = useState(null);
   const [view, setView] = useState(null);
+  const [error, setError] = useState("");
   useEffect(() => {
     (async () => {
-      const b = await invoke("getBootstrap").catch(() => null);
-      setBoot(b);
-      if (b?.changes?.length) {
-        setView(await invoke("trace", { changeId: b.changes[0].id }).catch(() => null));
-      }
+      try {
+        const b = await invoke("getBootstrap");
+        setBoot(b);
+        if (b?.changes?.length) setView(await invoke("trace", { changeId: b.changes[0].id }));
+      } catch (e) { setError(String(e.message || e)); }
     })();
   }, []);
+  if (error) return (
+    <Stack space="space.100">
+      <Heading as="h3">Allergen Ripple</Heading>
+      <SectionMessage appearance="error" title="Could not load"><Text>{error}</Text></SectionMessage>
+    </Stack>
+  );
   if (!boot || !view) return <Stack space="space.100"><Heading as="h3">Allergen Ripple</Heading><Spinner /></Stack>;
   const c = view.counts;
   return (

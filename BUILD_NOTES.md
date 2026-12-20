@@ -7,7 +7,7 @@
 - Developer Console: https://developer.atlassian.com/console/myapps/b4eb5db7-bda9-47a1-8396-1017c37a7b08
 - Demo site: https://one-atlas-t5k4o.atlassian.net
 - App page (Jira): https://one-atlas-t5k4o.atlassian.net/jira/apps/b4eb5db7-bda9-47a1-8396-1017c37a7b08/3f1ac11e-5f36-4e30-9d53-d195893ef5e1
-- Deployed: development environment, version 2.0.0 ("✔ Deployed", lint clean)
+- Deployed: development environment, version 2.1.0 ("✔ Deployed", lint clean)
 - Installed: Jira ✔ and Confluence ✔ on the demo site, both "Up-to-date"
   (forge install list, 2026-12-20)
 - Installation/sharing link for judges: NOT yet generated. Enable sharing in
@@ -22,6 +22,14 @@
   write:page:confluence. Fixed manifest; second deploy: "No issues found."
 - Scopes shipped: storage:app, read:jira-work, write:jira-work,
   read:space:confluence, write:page:confluence.
+- FIX 2026-12-20 ~20:48 PKT: live UI spun forever. forge logs root cause:
+  "TypeError: out_namespaceObject is not a constructor" at
+  src/resolvers/allergen.js:9 (new Resolver()) — CJS/ESM default-import
+  interop under "type": "module". Fixed by unwrapping .default for
+  @forge/resolver/@forge/api; frontend now has 15s invoke timeout + visible
+  error state (boot failure previously unreachable behind the spinner).
+  Redeployed v2.1.0; installs show Up-to-date (minor, no scope change).
+  Needs browser re-verification.
 - NOT yet verified: live UI load/click-through in browser (needs Taha/parent
   browser session on the demo site), real task creation + brief publish
   end-to-end, clean-install as a judge would do it.
