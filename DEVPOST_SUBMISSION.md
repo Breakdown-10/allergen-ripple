@@ -16,7 +16,7 @@
 - **Installation link:** [fill at submit]
 - **Developer Console App ID:** b4eb5db7-bda9-47a1-8396-1017c37a7b08
 - **Demo video (public YouTube, <5 min):** [fill at submit]
-- **GitHub repo:** [fill at submit]
+- **GitHub repo:** https://github.com/Breakdown-10/allergen-ripple
 
 ## Inspiration
 When a supplier reformulates an ingredient, allergen information goes stale in a
@@ -46,8 +46,12 @@ Confluence pages via REST v2, all `asUser()`, with acknowledgement, task and
 brief state in Forge KVS. Every count in the UI is derived from the model.
 
 ## Challenges
-[Fill with real ones from the build: cross-product Jira→Confluence install and
-scopes, idempotent task creation, Forge CLI environment.]
+Cross-product scopes (the Confluence brief needs its own read/write page
+scopes on top of Jira's), idempotent task creation so a second click can never
+duplicate a location's fix list, and a Forge resolver that initially crashed
+on CommonJS/ESM default-import interop — found from Forge logs, fixed by
+defensively unwrapping the imports and giving the UI a visible timeout/error
+state instead of an endless spinner.
 
 ## Accomplishments
 A complete loop in one app: trace → owned tasks → published brief →
@@ -55,7 +59,10 @@ acknowledgement tracking, with a zero-setup seeded demo judges can run in
 under a minute.
 
 ## What we learned
-[Fill honestly at submit.]
+Safety data should never be model-guessed: a deterministic, unit-tested
+engine with an agent that is only allowed to report its exact outputs is both
+safer and more convincing. And a seeded, zero-setup demo that recomputes live
+on a second change proves more than any architecture diagram.
 
 ## What's next
 Live supplier/menu system sync instead of CSV, Teamwork Graph ingestion so

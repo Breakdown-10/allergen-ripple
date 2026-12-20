@@ -21,7 +21,13 @@ the page: what changed, added allergen, affected table, task links.
 recompute live — 2 dishes, 9 combos. Acknowledge a location: unacknowledged
 count drops.
 
-**4:00–4:40 — Why it matters.** Allergen accuracy is regulated and
+**4:00–4:35 — Ask Rovo.** Open Rovo Chat, pick the Allergen Ripple Assistant,
+ask "What does the spicy mayo change affect?" It calls the same deterministic
+engine and reports the exact counts — 4 dishes, 6 locations, 21 stale
+surfaces — no invented numbers. (Same read-only tools are exposed via
+`rovo:mcp`.)
+
+**4:35–4:55 — Why it matters.** Allergen accuracy is regulated and
 safety-critical; chains still chase supplier swaps with spreadsheets and group
 chat. Allergen Ripple turns one change into traced impact, owned tasks, a
 published brief and an acknowledgement loop — inside Jira and Confluence.

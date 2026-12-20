@@ -28,7 +28,10 @@ to Confluence, and tracks which locations have acknowledged the fix.
 6. Prove it is not one hardcoded path: switch to **Satay sauce v1 → v2 (adds
    peanut)** — counts recompute (2 dishes, 9 dish-location combinations).
 7. Click **Confirm fixed** on a location: the unacknowledged count drops.
-8. Optional: **Import CSV** with your own rows
+8. Optional: open **Rovo Chat**, pick the **Allergen Ripple Assistant** and
+   ask "What does the spicy mayo change affect?" — it reports the engine's
+   exact counts via read-only tools (also exposed via `rovo:mcp`).
+9. Optional: **Import CSV** with your own rows
    (`dish,ingredient,location,surface`) and trace your own change.
    **Reset demo** restores the seeded data.
 
@@ -39,7 +42,7 @@ to Confluence, and tracks which locations have acknowledged the fix.
   unit-tested with `npm test`): ingredient → dishes → locations → surfaces.
 - Resolver (`src/resolvers/allergen.js`): Jira issue creation via REST v3
   (`write:jira-work`), Confluence page creation via REST v2
-  (`write:confluence-content`), acknowledgement/task/brief state in Forge KVS
+  (`read:space:confluence`, `write:page:confluence`), acknowledgement/task/brief state in Forge KVS
   (`storage:app`). All product calls run `asUser()`.
 - Task creation is confirm-first in the UI and idempotent per
   change + location, persisted in KVS.
